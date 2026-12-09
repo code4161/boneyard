@@ -6,6 +6,10 @@ a test on today's surviving pools misleads you.
 A screener shows the pools that are alive today. A backtest run on that list only ever buys tokens that survived. Boneyard
 picks pools by creation time alone, so the dead pools stay in, and runs the same rule on both lists.
 
+- Report and "test your own rule": https://code4161.github.io/boneyard/
+- Demo video (106 seconds): https://www.youtube.com/watch?v=s_esBxy3QTo
+- Hosted runner API, no key needed: https://62-238-12-15.sslip.io/boneyard/v1/run
+
 ## The result
 
 7,911 Solana pools created 45 to 74 days before the freeze (2026-12-09), hourly Coingecko candles over each pool's first
@@ -22,9 +26,11 @@ Tested on the pools alive today, the dip buy looks like a rule that wins 70% of 
 median trade loses a third of the stake. The breakout loses money either way. Its survivor-only test overstates it by a
 smaller, still measurable margin.
 
-The full report, every cost and both universes: docs/index.html (served at the repository's GitHub Pages address).
+The full report, every cost and both universes: docs/index.html, served at https://code4161.github.io/boneyard/.
 
 <img src="docs/screenshots/report-headline.png" width="420" alt="Report headline and chart"> <img src="docs/screenshots/report-table.png" width="420" alt="Every number at every cost">
+
+<img src="docs/screenshots/report-own-rule.png" width="640" alt="A rule of your own, run live on the hosted runner">
 
 ## How the test is kept honest
 
