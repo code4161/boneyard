@@ -98,6 +98,12 @@ runs on devnet at 0.001 SOL a run.
 The quote is also a standard Solana Pay transfer request URL (solana:<recipient>?amount=...&reference=...), which a
 wallet app can open directly.
 
+A paid run on devnet, 2026-12-09, through the hosted runner: the agent paid 0.001 SOL with reference
+3U5x3sLxmvBHGxKduyK6XBpxBA4mzMbeRZ5NiygHZPgG and the runner returned the dip-buy result above (545 survivor trades,
+median +38.3%; 9,281 trades on every pool, median -33.3%). The transaction is
+[2G7r4uFd...LCajXN4r](https://explorer.solana.com/tx/2G7r4uFdiYSBs7g1BUiTzAdU8HzsjoXzotmXnh2pJ8wwfq2dSgK7etyrJu1JM44XpD5jj88LeC5iBKZXLCajXN4r?cluster=devnet).
+Sending the same reference again is refused with 402: "this reference has already paid for a run".
+
 ## Built for Long Tail
 
 Everything here was built from 2026-12-09, starting with DESIGN.md. Data by Coingecko API.
