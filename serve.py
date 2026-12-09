@@ -10,7 +10,9 @@ Coingecko data and stays on the server; responses carry only results.
 import argparse
 import gzip
 import json
+import os
 import threading
+import urllib.request
 import time
 from array import array
 from collections import defaultdict, deque
@@ -22,6 +24,81 @@ import rules
 
 RUNS_PER_HOUR = 30
 MAX_BODY = 4096
+
+# Pay per run with Solana Pay: a quote carries a one-time reference key; the payer's transfer lists that key, and the
+# server finds the transfer by it on chain. Cluster, recipient and price come from the environment, devnet by default.
+PAY_RPC = os.environ.get("BONEYARD_RPC", "https://api.devnet.solana.com")
+PAY_CLUSTER = os.environ.get("BONEYARD_CLUSTER", "devnet")
+PAY_TO = os.environ.get("BONEYARD_RECIPIENT", "")
+PAY_LAMPORTS = int(os.environ.get("BONEYARD_LAMPORTS", "1000000"))  # 0.001 SOL
+QUOTE_TTL = 3600
+B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def b58(data: bytes) -> str:
+    n, out = int.from_bytes(data, "big"), ""
+    while n:
+        n, r = divmod(n, 58)
+        out = B58[r] + out
+    return "1" * (len(data) - len(data.lstrip(b"\0"))) + out
+
+
+def rpc(method, params):
+    req = urllib.request.Request(PAY_RPC, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode(),
+                                 headers={"content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        body = json.load(r)
+    if "error" in body:
+        raise RuntimeError(body["error"].get("message", "rpc error"))
+    return body["result"]
+
+
+class Payments:
+    def __init__(self):
+        self.quotes, self.lock = {}, threading.Lock()
+
+    def quote(self) -> dict:
+        ref = b58(os.urandom(32))
+        with self.lock:
+            now = time.time()
+            for k in [k for k, (t, _) in self.quotes.items() if now - t > QUOTE_TTL]:
+                del self.quotes[k]
+            self.quotes[ref] = (now, False)
+        sol = PAY_LAMPORTS / 1e9
+        return {"reference": ref, "recipient": PAY_TO, "lamports": PAY_LAMPORTS, "cluster": PAY_CLUSTER,
+                "expires_in_seconds": QUOTE_TTL,
+                "url": f"solana:{PAY_TO}?amount={sol:.9f}".rstrip("0").rstrip(".") + f"&reference={ref}&label=Boneyard&message=One%20backtest"}
+
+    def settle(self, ref: str) -> str | None:
+        """None when the quote is paid and now spent; otherwise the reason it cannot be used."""
+        with self.lock:
+            q = self.quotes.get(ref)
+            if not q:
+                return "unknown or expired reference: ask /v1/quote for a new one"
+            if q[1]:
+                return "this reference has already paid for a run"
+        try:
+            sigs = rpc("getSignaturesForAddress", [ref, {"limit": 5, "commitment": "confirmed"}])
+            for s in sigs:
+                if s.get("err"):
+                    continue
+                tx = rpc("getTransaction", [s["signature"], {"encoding": "json", "commitment": "confirmed",
+                                                            "maxSupportedTransactionVersion": 0}])
+                if not tx or tx["meta"].get("err"):
+                    continue
+                keys = tx["transaction"]["message"]["accountKeys"]
+                if PAY_TO not in keys or ref not in keys:
+                    continue
+                i = keys.index(PAY_TO)
+                if tx["meta"]["postBalances"][i] - tx["meta"]["preBalances"][i] >= PAY_LAMPORTS:
+                    with self.lock:
+                        if self.quotes.get(ref, (0, True))[1]:
+                            return "this reference has already paid for a run"
+                        self.quotes[ref] = (self.quotes[ref][0], True)
+                    return None
+        except Exception as e:  # an unreachable cluster is reported, never read as unpaid or paid
+            return f"could not reach the {PAY_CLUSTER} cluster to check the payment: {e}"
+        return "no confirmed payment with this reference yet; wait a few seconds after sending and retry"
 
 
 def build(data: Path, out: Path):
@@ -64,6 +141,7 @@ class Store:
 
 def serve(store_path: Path, port: int):
     store = Store(store_path)
+    pay = Payments()
     lock = threading.Lock()
     seen = defaultdict(deque)
 
@@ -87,14 +165,16 @@ def serve(store_path: Path, port: int):
             self._send(404, {"error": "not found"})
 
         def do_POST(self):
+            if self.path == "/v1/quote":
+                if not PAY_TO:
+                    return self._send(503, {"error": "payments are not configured on this server"})
+                return self._send(200, pay.quote())
             if self.path != "/v1/run":
                 return self._send(404, {"error": "not found"})
             who = self.headers.get("x-forwarded-for", self.client_address[0]).split(",")[0].strip()
             q, now = seen[who], time.time()
             while q and now - q[0] > 3600:
                 q.popleft()
-            if len(q) >= RUNS_PER_HOUR:
-                return self._send(429, {"error": f"limit is {RUNS_PER_HOUR} runs an hour; try again later"})
             n = int(self.headers.get("content-length") or 0)
             if n <= 0 or n > MAX_BODY:
                 return self._send(413, {"error": f"send a rule of at most {MAX_BODY} bytes"})
@@ -103,7 +183,19 @@ def serve(store_path: Path, port: int):
                 cost = float(body.get("cost", 0.03))
                 if not 0 <= cost <= 0.5:
                     raise ValueError("cost is a fraction between 0 and 0.5")
-                q.append(now)
+                rules.compile_rule(body["rule"])  # a bad rule is refused before any payment is spent
+                ref = body.get("reference")
+                if ref:
+                    reason = pay.settle(str(ref))
+                    if reason:
+                        return self._send(402, {"error": reason})
+                elif len(q) >= RUNS_PER_HOUR:
+                    # Over the free limit: say how to pay for one more run.
+                    return self._send(402, {"error": f"the free limit is {RUNS_PER_HOUR} runs an hour; pay for this run "
+                                                     f"with the quote below and send its reference",
+                                            "quote": pay.quote() if PAY_TO else None})
+                else:
+                    q.append(now)
                 with lock:
                     res = store.run(body["rule"], cost)
             except (ValueError, KeyError, TypeError, json.JSONDecodeError) as e:

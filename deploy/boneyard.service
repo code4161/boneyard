@@ -4,6 +4,9 @@ After=network-online.target
 
 [Service]
 DynamicUser=yes
+# Pay per run with Solana Pay on devnet (no real money). Switching to mainnet changes these three lines.
+Environment=BONEYARD_RPC=https://api.devnet.solana.com BONEYARD_CLUSTER=devnet
+Environment=BONEYARD_RECIPIENT=6eFWZFyerA7ZGMRoaazkkhmk16wbixV4UL5pqTSjyXo8 BONEYARD_LAMPORTS=1000000
 ExecStart=/usr/bin/python3 /opt/boneyard/serve.py serve --store /opt/boneyard/store.json.gz --port 8077
 WorkingDirectory=/opt/boneyard
 Restart=always

@@ -1,0 +1,9 @@
+{
+  "name": "boneyard-agent",
+  "private": true,
+  "type": "module",
+  "description": "Pay for a Boneyard backtest with Solana Pay and run it",
+  "dependencies": {
+    "@solana/kit": "8.6.0"
+  }
+}
