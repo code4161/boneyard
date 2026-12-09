@@ -1,0 +1,5 @@
+{
+  "name": "R1 volume breakout",
+  "entry": [{"min_age_hours": 24}, {"breakout_hours": 24}, {"volume_spike": {"hours": 24, "x": 3}}],
+  "exit": {"take_profit": 0.5, "stop": -0.25, "max_hours": 72}
+}

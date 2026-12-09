@@ -1,0 +1,5 @@
+{
+  "name": "R2 dip buy",
+  "entry": [{"min_age_hours": 24}, {"below_peak": 0.5}],
+  "exit": {"take_profit": 0.3, "stop": -0.3, "max_hours": 72}
+}

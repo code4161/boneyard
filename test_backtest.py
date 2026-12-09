@@ -1,4 +1,6 @@
 """Behaviour the design promises, checked on hand-built candles.  python3 -I test_backtest.py"""
+from pathlib import Path
+
 import backtest as bt
 
 H = 3600
@@ -54,6 +56,32 @@ def main():
     check("isolated bad print is dropped", min(g.close) > 1000)
     g = bt.grid_from(rows([1438, 1443, 1.4, 1.3, 1.2]))
     check("a crash that stays down is kept", min(g.close) < 2)
+    # The JSON rule files make exactly the trades the built-in study rules make, on 300 random price paths.
+    import random
+    import rules
+    rng = random.Random(3)
+    files = {"R1 volume breakout": "rules/r1-volume-breakout.json", "R2 dip buy": "rules/r2-dip-buy.json",
+             "R3 early momentum": "rules/r3-early-momentum.json"}
+    same, traded = True, 0
+    for k in range(300):
+        c, path = 1.0, []
+        for _ in range(rng.randint(40, 300)):
+            c *= max(0.05, 1 + rng.gauss(0, 0.25))
+            path.append(c)
+        g = bt.grid_from([[i * H, v, v, v, v, rng.choice([0, 500, 5_000, 40_000])] for i, v in enumerate(path)])
+        for name, f in files.items():
+            built = bt.run_rule(g, *bt.RULES[name])
+            _, sig, tp, sl, mh = rules.load(Path(__file__).resolve().parent / f)
+            same &= built == bt.run_rule(g, sig, tp, sl, mh)
+            traded += len(built)
+    check(f"JSON rules match the study rules trade for trade ({traded} trades)", same and traded > 100)
+    for bad in ({"entry": []}, {"entry": [{"nope": 1}]}, {"entry": [{"below_peak": 0.5}], "exit": {"stop": 0.2}}):
+        try:
+            rules.compile_rule(bad)
+            ok = False
+        except ValueError:
+            ok = True
+        check(f"bad rule refused: {bad}", ok)
     print("all checks passed")
 
 

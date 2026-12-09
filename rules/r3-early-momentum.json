@@ -1,0 +1,5 @@
+{
+  "name": "R3 early momentum",
+  "entry": [{"at_age_hour": 6}, {"up_from_first": 2}],
+  "exit": {"stop": -0.4, "max_hours": 72}
+}
