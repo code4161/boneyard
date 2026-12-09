@@ -11,6 +11,9 @@ svg{width:100%;height:auto} .zero{stroke:var(--muted);stroke-width:1} .ci{stroke
 .legend{display:flex;gap:20px;font-size:14px;color:var(--muted)} .key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 table{border-collapse:collapse;font-size:13px;width:100%} th,td{border-bottom:1px solid var(--grid);padding:5px 6px;text-align:right}
 th:nth-child(-n+3),td:nth-child(-n+3){text-align:left} a{color:var(--s1)}
+textarea{width:100%;box-sizing:border-box;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--surface);color:var(--text);border:1px solid var(--grid);border-radius:6px;padding:8px}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--grid);background:var(--surface);color:var(--text);cursor:pointer}
+#out td:first-child,#out th:first-child{text-align:left} #out td,#out th{text-align:right}
 </style></head><body><main>
 <h1>Boneyard</h1>
 <p>Most Solana DEX backtests run on the pools a screener shows today. Those pools survived. Boneyard runs the same rule on
@@ -24,6 +27,17 @@ every pool that existed at the time, including the ones that died, and shows how
 <svg viewBox="0 0 760 298" role="img" aria-labelledby="ct"><title id="ct">Median net return per trade at a 3% round-trip cost, every pool against only pools alive today</title><line x1="484.8" x2="484.8" y1="20" y2="288" class="zero"/><text x="484.8" y="14" class="axis" text-anchor="middle">0%</text><text x="0" y="54" class="rule">R1 volume breakout</text><g class="mark"><title>R1 volume breakout, every pool that existed: median -3.9% per trade, mean -7.3%, 2,599 trades</title><rect x="467.1" y="30" width="17.7" height="22" rx="4" fill="var(--s1)"/><text x="461.1" y="46" class="val" text-anchor="end">-3.9%</text></g><g class="mark"><title>R1 volume breakout, only pools alive today: median -3.4% per trade, mean -3.9%, 977 trades</title><rect x="469.4" y="56" width="15.4" height="22" rx="4" fill="var(--s2)"/><text x="463.4" y="72" class="val" text-anchor="end">-3.4%</text></g><text x="0" y="140" class="rule">R2 dip buy</text><g class="mark"><title>R2 dip buy, every pool that existed: median -33.3% per trade, mean +0.3%, 9,281 trades</title><rect x="333.8" y="116" width="151.0" height="22" rx="4" fill="var(--s1)"/><text x="327.8" y="132" class="val" text-anchor="end">-33.3%</text></g><g class="mark"><title>R2 dip buy, only pools alive today: median +38.3% per trade, mean +26.8%, 545 trades</title><rect x="484.8" y="142" width="173.7" height="22" rx="4" fill="var(--s2)"/><text x="664.5" y="158" class="val" text-anchor="start">+38.3%</text></g><text x="0" y="226" class="rule">R3 early momentum</text><g class="mark"><title>R3 early momentum, every pool that existed: median -49.2% per trade, mean -31.4%, 264 trades</title><rect x="261.5" y="202" width="223.3" height="22" rx="4" fill="var(--s1)"/><text x="255.5" y="218" class="val" text-anchor="end">-49.2%</text></g><text x="490.8" y="244" class="val">6 trades: too few</text></svg>
 <h2>Every number, at every cost</h2>
 <table><tr><th>Rule</th><th>Round-trip cost</th><th>Universe</th><th>Trades</th><th>Pools</th><th>Mean</th><th>Median</th><th>Win rate</th><th>Trades on pools now dead</th></tr><tr><td>R1 volume breakout</td><td>0%</td><td>Every pool that existed</td><td>2,599</td><td>875</td><td>-4.3%</td><td>-0.9%</td><td>19%</td><td>4%</td></tr><tr><td>R1 volume breakout</td><td>0%</td><td>Only pools alive today</td><td>977</td><td>148</td><td>-0.9%</td><td>-0.4%</td><td>13%</td><td>0%</td></tr><tr><td>R1 volume breakout</td><td>1%</td><td>Every pool that existed</td><td>2,599</td><td>875</td><td>-5.3%</td><td>-1.9%</td><td>17%</td><td>4%</td></tr><tr><td>R1 volume breakout</td><td>1%</td><td>Only pools alive today</td><td>977</td><td>148</td><td>-1.9%</td><td>-1.4%</td><td>8%</td><td>0%</td></tr><tr><td>R1 volume breakout</td><td>3%</td><td>Every pool that existed</td><td>2,599</td><td>875</td><td>-7.3%</td><td>-3.9%</td><td>15%</td><td>4%</td></tr><tr><td>R1 volume breakout</td><td>3%</td><td>Only pools alive today</td><td>977</td><td>148</td><td>-3.9%</td><td>-3.4%</td><td>7%</td><td>0%</td></tr><tr><td>R1 volume breakout</td><td>6%</td><td>Every pool that existed</td><td>2,599</td><td>875</td><td>-10.3%</td><td>-6.9%</td><td>14%</td><td>4%</td></tr><tr><td>R1 volume breakout</td><td>6%</td><td>Only pools alive today</td><td>977</td><td>148</td><td>-6.9%</td><td>-6.4%</td><td>7%</td><td>0%</td></tr><tr><td>R2 dip buy</td><td>0%</td><td>Every pool that existed</td><td>9,281</td><td>1,984</td><td>+3.3%</td><td>-30.3%</td><td>40%</td><td>3%</td></tr><tr><td>R2 dip buy</td><td>0%</td><td>Only pools alive today</td><td>545</td><td>21</td><td>+29.8%</td><td>+41.3%</td><td>71%</td><td>0%</td></tr><tr><td>R2 dip buy</td><td>1%</td><td>Every pool that existed</td><td>9,281</td><td>1,984</td><td>+2.3%</td><td>-31.3%</td><td>40%</td><td>3%</td></tr><tr><td>R2 dip buy</td><td>1%</td><td>Only pools alive today</td><td>545</td><td>21</td><td>+28.8%</td><td>+40.3%</td><td>71%</td><td>0%</td></tr><tr><td>R2 dip buy</td><td>3%</td><td>Every pool that existed</td><td>9,281</td><td>1,984</td><td>+0.3%</td><td>-33.3%</td><td>40%</td><td>3%</td></tr><tr><td>R2 dip buy</td><td>3%</td><td>Only pools alive today</td><td>545</td><td>21</td><td>+26.8%</td><td>+38.3%</td><td>70%</td><td>0%</td></tr><tr><td>R2 dip buy</td><td>6%</td><td>Every pool that existed</td><td>9,281</td><td>1,984</td><td>-2.7%</td><td>-36.3%</td><td>39%</td><td>3%</td></tr><tr><td>R2 dip buy</td><td>6%</td><td>Only pools alive today</td><td>545</td><td>21</td><td>+23.8%</td><td>+35.3%</td><td>70%</td><td>0%</td></tr><tr><td>R3 early momentum</td><td>0%</td><td>Every pool that existed</td><td>264</td><td>264</td><td>-28.4%</td><td>-46.2%</td><td>7%</td><td>2%</td></tr><tr><td>R3 early momentum</td><td>0%</td><td>Only pools alive today</td><td>6</td><td>6</td><td>+102.6%</td><td>-41.5%</td><td>33%</td><td>0%</td></tr><tr><td>R3 early momentum</td><td>1%</td><td>Every pool that existed</td><td>264</td><td>264</td><td>-29.4%</td><td>-47.2%</td><td>7%</td><td>2%</td></tr><tr><td>R3 early momentum</td><td>1%</td><td>Only pools alive today</td><td>6</td><td>6</td><td>+101.6%</td><td>-42.5%</td><td>33%</td><td>0%</td></tr><tr><td>R3 early momentum</td><td>3%</td><td>Every pool that existed</td><td>264</td><td>264</td><td>-31.4%</td><td>-49.2%</td><td>7%</td><td>2%</td></tr><tr><td>R3 early momentum</td><td>3%</td><td>Only pools alive today</td><td>6</td><td>6</td><td>+99.6%</td><td>-44.5%</td><td>33%</td><td>0%</td></tr><tr><td>R3 early momentum</td><td>6%</td><td>Every pool that existed</td><td>264</td><td>264</td><td>-34.4%</td><td>-52.2%</td><td>7%</td><td>2%</td></tr><tr><td>R3 early momentum</td><td>6%</td><td>Only pools alive today</td><td>6</td><td>6</td><td>+96.6%</td><td>-47.5%</td><td>33%</td><td>0%</td></tr></table>
+<h2>Test your own rule</h2>
+<p>Edit the rule and run it on the same pools. The conditions you can use are listed at the top of
+<a href="https://github.com/code4161/boneyard/blob/main/rules.py">rules.py</a>. A run takes about 15 seconds.</p>
+<textarea id="rule" rows="7" spellcheck="false">{
+  &quot;name&quot;: &quot;R2 dip buy&quot;,
+  &quot;entry&quot;: [{&quot;min_age_hours&quot;: 24}, {&quot;below_peak&quot;: 0.5}],
+  &quot;exit&quot;: {&quot;take_profit&quot;: 0.3, &quot;stop&quot;: -0.3, &quot;max_hours&quot;: 72}
+}</textarea>
+<p><label>Round-trip cost <select id="cost"><option value="0.01">1%</option><option value="0.03" selected>3%</option>
+<option value="0.06">6%</option></select></label> <button id="run">Run on every pool</button></p>
+<div id="out" aria-live="polite"></div>
 <h2>How it was measured</h2>
 <p>The rules, universes, costs and the bar for calling a gap real were written down and committed before any data was
 collected: <a href="https://github.com/code4161/boneyard/blob/main/DESIGN.md">DESIGN.md</a>. Pools are picked by creation
@@ -32,4 +46,34 @@ at the hourly close that crosses the take profit or stop (a gap through a stop i
 Intervals come from 2,000 bootstrap resamples of pools.</p>
 <p class="muted">Data by <a href="https://www.coingecko.com/en/api">Coingecko API</a>. Coingecko's responses are not
 republished here; this page shows only results computed from them.</p>
-</main></body></html>
+</main>
+<script>
+const RUNNER = "https://62-238-12-15.sslip.io/boneyard/v1/run";
+const pct = (v) => (v >= 0 ? "+" : "") + (100 * v).toFixed(1) + "%";
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+document.getElementById("run").onclick = async () => {
+  const out = document.getElementById("out"), btn = document.getElementById("run");
+  let rule;
+  try { rule = JSON.parse(document.getElementById("rule").value); }
+  catch (e) { out.innerHTML = "<p>The rule is not valid JSON: " + esc(e.message) + "</p>"; return; }
+  btn.disabled = true; out.innerHTML = "<p class='muted'>Running on 3,912 tradable pools...</p>";
+  try {
+    const r = await fetch(RUNNER, {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({rule, cost: Number(document.getElementById("cost").value)})});
+    const d = await r.json();
+    if (!r.ok) { out.innerHTML = "<p>" + esc(d.error || "The runner refused the rule.") + "</p>"; return; }
+    const row = (label, x) => x.trades ? `<tr><td>${label}</td><td>${x.trades.toLocaleString()}</td><td>${pct(x.mean)}</td>
+      <td>${pct(x.median)}</td><td>${Math.round(100 * x.win_rate)}%</td></tr>` : `<tr><td>${label}</td><td colspan=4>no trades</td></tr>`;
+    let verdict = "";
+    if (d.gap && d.gap.median_gap_ci) {
+      const [lo, hi] = d.gap.median_gap_ci;
+      verdict = lo > 0 ? "A test on today's survivors overstates this rule." : hi < 0 ?
+        "A test on today's survivors understates this rule." : "No gap we can tell from noise.";
+      verdict = `<p><b>${verdict}</b> Gap in the median trade, survivors minus every pool: 95% interval ${pct(lo)} to ${pct(hi)}.</p>`;
+    }
+    out.innerHTML = `<table><tr><th>Universe</th><th>Trades</th><th>Mean</th><th>Median</th><th>Win rate</th></tr>
+      ${row("Every pool that existed", d.every_pool)}${row("Only pools alive today", d.survivors)}</table>${verdict}`;
+  } catch (e) { out.innerHTML = "<p>The runner did not answer. Try again in a minute.</p>"; }
+  finally { btn.disabled = false; }
+};
+</script></body></html>

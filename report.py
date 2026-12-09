@@ -114,6 +114,9 @@ svg{width:100%;height:auto} .zero{stroke:var(--muted);stroke-width:1} .ci{stroke
 .legend{display:flex;gap:20px;font-size:14px;color:var(--muted)} .key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 table{border-collapse:collapse;font-size:13px;width:100%} th,td{border-bottom:1px solid var(--grid);padding:5px 6px;text-align:right}
 th:nth-child(-n+3),td:nth-child(-n+3){text-align:left} a{color:var(--s1)}
+textarea{width:100%;box-sizing:border-box;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--surface);color:var(--text);border:1px solid var(--grid);border-radius:6px;padding:8px}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--grid);background:var(--surface);color:var(--text);cursor:pointer}
+#out td:first-child,#out th:first-child{text-align:left} #out td,#out th{text-align:right}
 </style></head><body><main>
 <h1>Boneyard</h1>
 <p>Most Solana DEX backtests run on the pools a screener shows today. Those pools survived. Boneyard runs the same rule on
@@ -127,6 +130,13 @@ every pool that existed at the time, including the ones that died, and shows how
 {chart}
 <h2>Every number, at every cost</h2>
 {table}
+<h2>Test your own rule</h2>
+<p>Edit the rule and run it on the same pools. The conditions you can use are listed at the top of
+<a href="https://github.com/code4161/boneyard/blob/main/rules.py">rules.py</a>. A run takes about 15 seconds.</p>
+<textarea id="rule" rows="7" spellcheck="false">{rule}</textarea>
+<p><label>Round-trip cost <select id="cost"><option value="0.01">1%</option><option value="0.03" selected>3%</option>
+<option value="0.06">6%</option></select></label> <button id="run">Run on every pool</button></p>
+<div id="out" aria-live="polite"></div>
 <h2>How it was measured</h2>
 <p>The rules, universes, costs and the bar for calling a gap real were written down and committed before any data was
 collected: <a href="https://github.com/code4161/boneyard/blob/main/DESIGN.md">DESIGN.md</a>. Pools are picked by creation
@@ -135,7 +145,37 @@ at the hourly close that crosses the take profit or stop (a gap through a stop i
 Intervals come from 2,000 bootstrap resamples of pools.</p>
 <p class="muted">Data by <a href="https://www.coingecko.com/en/api">Coingecko API</a>. Coingecko's responses are not
 republished here; this page shows only results computed from them.</p>
-</main></body></html>"""
+</main>
+<script>
+const RUNNER = "https://62-238-12-15.sslip.io/boneyard/v1/run";
+const pct = (v) => (v >= 0 ? "+" : "") + (100 * v).toFixed(1) + "%";
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+document.getElementById("run").onclick = async () => {
+  const out = document.getElementById("out"), btn = document.getElementById("run");
+  let rule;
+  try { rule = JSON.parse(document.getElementById("rule").value); }
+  catch (e) { out.innerHTML = "<p>The rule is not valid JSON: " + esc(e.message) + "</p>"; return; }
+  btn.disabled = true; out.innerHTML = "<p class='muted'>Running on 3,912 tradable pools...</p>";
+  try {
+    const r = await fetch(RUNNER, {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({rule, cost: Number(document.getElementById("cost").value)})});
+    const d = await r.json();
+    if (!r.ok) { out.innerHTML = "<p>" + esc(d.error || "The runner refused the rule.") + "</p>"; return; }
+    const row = (label, x) => x.trades ? `<tr><td>${label}</td><td>${x.trades.toLocaleString()}</td><td>${pct(x.mean)}</td>
+      <td>${pct(x.median)}</td><td>${Math.round(100 * x.win_rate)}%</td></tr>` : `<tr><td>${label}</td><td colspan=4>no trades</td></tr>`;
+    let verdict = "";
+    if (d.gap && d.gap.median_gap_ci) {
+      const [lo, hi] = d.gap.median_gap_ci;
+      verdict = lo > 0 ? "A test on today's survivors overstates this rule." : hi < 0 ?
+        "A test on today's survivors understates this rule." : "No gap we can tell from noise.";
+      verdict = `<p><b>${verdict}</b> Gap in the median trade, survivors minus every pool: 95% interval ${pct(lo)} to ${pct(hi)}.</p>`;
+    }
+    out.innerHTML = `<table><tr><th>Universe</th><th>Trades</th><th>Mean</th><th>Median</th><th>Win rate</th></tr>
+      ${row("Every pool that existed", d.every_pool)}${row("Only pools alive today", d.survivors)}</table>${verdict}`;
+  } catch (e) { out.innerHTML = "<p>The runner did not answer. Try again in a minute.</p>"; }
+  finally { btn.disabled = false; }
+};
+</script></body></html>"""
 
 
 def main():
@@ -149,7 +189,8 @@ def main():
     sample = (f"Sample: {res['pools']:,} Solana pools created 45 to 74 days before the freeze. {res['survivors']:,} of them "
               f"pass a screener today; {res['dead']:,} have under $1,000 of liquidity left. "
               f"{res.get('bad_prints_dropped', 0)} bad candles dropped (see the amendment in DESIGN.md).")
-    page = (PAGE.replace("{sample}", sample).replace("{headline}", headline(res, raw)).replace("{chart}", chart(res))
+    rule = html.escape((HERE / "rules" / "r2-dip-buy.json").read_text().strip())
+    page = (PAGE.replace("{rule}", rule).replace("{sample}", sample).replace("{headline}", headline(res, raw)).replace("{chart}", chart(res))
             .replace("{table}", table(res)))
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
