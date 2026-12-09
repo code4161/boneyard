@@ -1,0 +1,339 @@
+{
+ "pools": 7911,
+ "survivors": 154,
+ "dead": 1214,
+ "bad_prints_dropped": 0,
+ "cleaned": false,
+ "rules": {
+  "R1 volume breakout": {
+   "exit": {
+    "take_profit": 0.5,
+    "stop": -0.25,
+    "max_hours": 72
+   },
+   "by_cost": {
+    "0%": {
+     "all": {
+      "trades": 2597,
+      "pools": 873,
+      "mean": -0.042971667575083944,
+      "median": -0.008859721375093721,
+      "win_rate": 0.19484020023103582,
+      "share_on_dead_pools": 0.03927608779360801,
+      "stuck": 95
+     },
+     "survivors": {
+      "trades": 977,
+      "pools": 148,
+      "mean": -0.009144594129894887,
+      "median": -0.003827064422478599,
+      "win_rate": 0.1269191402251791,
+      "share_on_dead_pools": 0.0,
+      "stuck": 79
+     }
+    },
+    "1%": {
+     "all": {
+      "trades": 2597,
+      "pools": 873,
+      "mean": -0.052971667575083946,
+      "median": -0.018859721375093723,
+      "win_rate": 0.16711590296495957,
+      "share_on_dead_pools": 0.03927608779360801,
+      "stuck": 95
+     },
+     "survivors": {
+      "trades": 977,
+      "pools": 148,
+      "mean": -0.01914459412989489,
+      "median": -0.013827064422478599,
+      "win_rate": 0.0849539406345957,
+      "share_on_dead_pools": 0.0,
+      "stuck": 79
+     }
+    },
+    "3%": {
+     "all": {
+      "trades": 2597,
+      "pools": 873,
+      "mean": -0.07297166757508396,
+      "median": -0.03885972137509372,
+      "win_rate": 0.15171351559491722,
+      "share_on_dead_pools": 0.03927608779360801,
+      "stuck": 95
+     },
+     "survivors": {
+      "trades": 977,
+      "pools": 148,
+      "mean": -0.03914459412989489,
+      "median": -0.0338270644224786,
+      "win_rate": 0.07164790174002048,
+      "share_on_dead_pools": 0.0,
+      "stuck": 79
+     }
+    },
+    "6%": {
+     "all": {
+      "trades": 2597,
+      "pools": 873,
+      "mean": -0.10297166757508394,
+      "median": -0.06885972137509372,
+      "win_rate": 0.13900654601463228,
+      "share_on_dead_pools": 0.03927608779360801,
+      "stuck": 95
+     },
+     "survivors": {
+      "trades": 977,
+      "pools": 148,
+      "mean": -0.06914459412989489,
+      "median": -0.0638270644224786,
+      "win_rate": 0.06550665301944729,
+      "share_on_dead_pools": 0.0,
+      "stuck": 79
+     }
+    }
+   },
+   "headline": {
+    "cost": 0.03,
+    "gap_ci": [
+     0.013524070190025564,
+     0.05204676018697339
+    ],
+    "all_ci": [
+     -0.08993703349546575,
+     -0.055827139766953984
+    ],
+    "survivor_ci": [
+     -0.05944769181901802,
+     -0.022558060743543443
+    ],
+    "median_gap_ci": [
+     0.002369462688897428,
+     0.0336861561973103
+    ]
+   },
+   "finding": true,
+   "median_finding": true
+  },
+  "R2 dip buy": {
+   "exit": {
+    "take_profit": 0.3,
+    "stop": -0.3,
+    "max_hours": 72
+   },
+   "by_cost": {
+    "0%": {
+     "all": {
+      "trades": 9285,
+      "pools": 1985,
+      "mean": 0.14157677845778,
+      "median": -0.3027296149865939,
+      "win_rate": 0.4025848142164782,
+      "share_on_dead_pools": 0.031771674744211095,
+      "stuck": 45
+     },
+     "survivors": {
+      "trades": 545,
+      "pools": 21,
+      "mean": 0.29779559980584025,
+      "median": 0.4127656021573247,
+      "win_rate": 0.7119266055045872,
+      "share_on_dead_pools": 0.0,
+      "stuck": 14
+     }
+    },
+    "1%": {
+     "all": {
+      "trades": 9285,
+      "pools": 1985,
+      "mean": 0.13157677845777996,
+      "median": -0.3127296149865939,
+      "win_rate": 0.40032310177705976,
+      "share_on_dead_pools": 0.031771674744211095,
+      "stuck": 45
+     },
+     "survivors": {
+      "trades": 545,
+      "pools": 21,
+      "mean": 0.2877955998058402,
+      "median": 0.4027656021573247,
+      "win_rate": 0.708256880733945,
+      "share_on_dead_pools": 0.0,
+      "stuck": 14
+     }
+    },
+    "3%": {
+     "all": {
+      "trades": 9285,
+      "pools": 1985,
+      "mean": 0.11157677845777994,
+      "median": -0.3327296149865939,
+      "win_rate": 0.396661281637049,
+      "share_on_dead_pools": 0.031771674744211095,
+      "stuck": 45
+     },
+     "survivors": {
+      "trades": 545,
+      "pools": 21,
+      "mean": 0.26779559980584017,
+      "median": 0.3827656021573247,
+      "win_rate": 0.7027522935779816,
+      "share_on_dead_pools": 0.0,
+      "stuck": 14
+     }
+    },
+    "6%": {
+     "all": {
+      "trades": 9285,
+      "pools": 1985,
+      "mean": 0.08157677845777997,
+      "median": -0.3627296149865939,
+      "win_rate": 0.3931071620893915,
+      "share_on_dead_pools": 0.031771674744211095,
+      "stuck": 45
+     },
+     "survivors": {
+      "trades": 545,
+      "pools": 21,
+      "mean": 0.2377955998058402,
+      "median": 0.3527656021573247,
+      "win_rate": 0.6990825688073394,
+      "share_on_dead_pools": 0.0,
+      "stuck": 14
+     }
+    }
+   },
+   "headline": {
+    "cost": 0.03,
+    "gap_ci": [
+     -0.1997969710785087,
+     0.36124381472720113
+    ],
+    "all_ci": [
+     -0.026527934304943077,
+     0.3521910479316472
+    ],
+    "survivor_ci": [
+     0.0351640340814114,
+     0.4135531895193634
+    ],
+    "median_gap_ci": [
+     0.26452179641041496,
+     0.8437141429733894
+    ]
+   },
+   "finding": false,
+   "median_finding": true
+  },
+  "R3 early momentum": {
+   "exit": {
+    "take_profit": null,
+    "stop": -0.4,
+    "max_hours": 72
+   },
+   "by_cost": {
+    "0%": {
+     "all": {
+      "trades": 264,
+      "pools": 264,
+      "mean": -0.28358508925944986,
+      "median": -0.46205961670208656,
+      "win_rate": 0.07196969696969698,
+      "share_on_dead_pools": 0.01893939393939394,
+      "stuck": 0
+     },
+     "survivors": {
+      "trades": 6,
+      "pools": 6,
+      "mean": 1.0263045698657358,
+      "median": -0.4153945627009418,
+      "win_rate": 0.3333333333333333,
+      "share_on_dead_pools": 0.0,
+      "stuck": 0
+     }
+    },
+    "1%": {
+     "all": {
+      "trades": 264,
+      "pools": 264,
+      "mean": -0.29358508925944987,
+      "median": -0.47205961670208657,
+      "win_rate": 0.06818181818181818,
+      "share_on_dead_pools": 0.01893939393939394,
+      "stuck": 0
+     },
+     "survivors": {
+      "trades": 6,
+      "pools": 6,
+      "mean": 1.016304569865736,
+      "median": -0.42539456270094184,
+      "win_rate": 0.3333333333333333,
+      "share_on_dead_pools": 0.0,
+      "stuck": 0
+     }
+    },
+    "3%": {
+     "all": {
+      "trades": 264,
+      "pools": 264,
+      "mean": -0.3135850892594499,
+      "median": -0.4920596167020866,
+      "win_rate": 0.06818181818181818,
+      "share_on_dead_pools": 0.01893939393939394,
+      "stuck": 0
+     },
+     "survivors": {
+      "trades": 6,
+      "pools": 6,
+      "mean": 0.9963045698657359,
+      "median": -0.44539456270094185,
+      "win_rate": 0.3333333333333333,
+      "share_on_dead_pools": 0.0,
+      "stuck": 0
+     }
+    },
+    "6%": {
+     "all": {
+      "trades": 264,
+      "pools": 264,
+      "mean": -0.34358508925944986,
+      "median": -0.5220596167020866,
+      "win_rate": 0.06818181818181818,
+      "share_on_dead_pools": 0.01893939393939394,
+      "stuck": 0
+     },
+     "survivors": {
+      "trades": 6,
+      "pools": 6,
+      "mean": 0.966304569865736,
+      "median": -0.4753945627009418,
+      "win_rate": 0.3333333333333333,
+      "share_on_dead_pools": 0.0,
+      "stuck": 0
+     }
+    }
+   },
+   "headline": {
+    "cost": 0.03,
+    "gap_ci": [
+     -0.2245966552756512,
+     4.129312444202217
+    ],
+    "all_ci": [
+     -0.4541133649892816,
+     -0.12499898717485464
+    ],
+    "survivor_ci": [
+     -0.5259111588218769,
+     3.916448153970318
+    ],
+    "median_gap_ci": [
+     -0.05756583026130335,
+     4.483265699751667
+    ]
+   },
+   "finding": false,
+   "median_finding": false
+  }
+ }
+}

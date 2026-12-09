@@ -49,6 +49,11 @@ def main():
           bt.survivor({"reserve_now": 60_000, "volume_24h_now": 20_000})
           and not bt.survivor({"reserve_now": 60_000, "volume_24h_now": 5_000}))
     check("dead is reserve under $1,000", bt.dead({"reserve_now": 999}) and not bt.dead({"reserve_now": 1_000}))
+    # A one-hour print a thousand times below both neighbours is dropped; a real crash that stays down is kept.
+    g = bt.grid_from(rows([1438, 1443, 1.439, 1457, 1461]))
+    check("isolated bad print is dropped", min(g.close) > 1000)
+    g = bt.grid_from(rows([1438, 1443, 1.4, 1.3, 1.2]))
+    check("a crash that stays down is kept", min(g.close) < 2)
     print("all checks passed")
 
 

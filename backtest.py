@@ -30,9 +30,33 @@ class Grid:
     traded: list  # True where a candle exists
 
 
+SPIKE = 10  # amendment 2026-12-09: a close this many times off both traded neighbours, same side, is a bad print
+CLEAN = True
+
+
+def drop_bad_prints(rows):
+    """Remove isolated candles whose close is SPIKE times above or below both neighbouring candles' closes."""
+    if not CLEAN or len(rows) < 3:
+        return rows, 0
+    keep, dropped = [rows[0]], 0
+    for k in range(1, len(rows) - 1):
+        c, a, b = rows[k][4], rows[k - 1][4], rows[k + 1][4]
+        if (c > SPIKE * a and c > SPIKE * b) or (c * SPIKE < a and c * SPIKE < b):
+            dropped += 1
+            continue
+        keep.append(rows[k])
+    keep.append(rows[-1])
+    return keep, dropped
+
+
+BAD_PRINTS = [0]
+
+
 def grid_from(rows) -> Grid | None:
     """rows are Coingecko ohlcv_list entries [t, o, h, l, c, v], any order."""
     rows = sorted((r for r in rows if r and r[4] and r[4] > 0), key=lambda r: r[0])
+    rows, n = drop_bad_prints(rows)
+    BAD_PRINTS[0] += n
     if not rows:
         return None
     t0 = rows[0][0]
@@ -145,7 +169,7 @@ def boot_gap(trades_by_pool: dict, pools: dict, cost: float):
     """Paired bootstrap over pools of mean(survivors) - mean(all), and of each mean."""
     rng = random.Random(SEED)
     addrs = [a for a, ts in trades_by_pool.items() if ts]
-    gaps, alls, survs = [], [], []
+    gaps, alls, survs, mgaps = [], [], [], []
     for _ in range(BOOT):
         pick = [rng.choice(addrs) for _ in addrs]
         a = [r - cost for x in pick for r, _ in trades_by_pool[x]]
@@ -154,23 +178,29 @@ def boot_gap(trades_by_pool: dict, pools: dict, cost: float):
             alls.append(statistics.fmean(a))
             survs.append(statistics.fmean(s))
             gaps.append(survs[-1] - alls[-1])
+            mgaps.append(statistics.median(s) - statistics.median(a))
 
     def ci(v):
         v = sorted(v)
         return [v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1]] if v else None
-    return {"gap_ci": ci(gaps), "all_ci": ci(alls), "survivor_ci": ci(survs)}
+    return {"gap_ci": ci(gaps), "all_ci": ci(alls), "survivor_ci": ci(survs), "median_gap_ci": ci(mgaps)}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(HERE / "data"))
     ap.add_argument("--out", default=str(HERE / "results.json"))
+    ap.add_argument("--raw", action="store_true", help="the pre-registered run: keep bad prints")
     args = ap.parse_args()
+    global CLEAN
+    CLEAN = not args.raw
     loaded = load(Path(args.data))
     pools = {a: p for a, (p, _) in loaded.items()}
     n_surv = sum(1 for p in pools.values() if survivor(p))
     n_dead = sum(1 for p in pools.values() if dead(p))
-    result = {"pools": len(pools), "survivors": n_surv, "dead": n_dead, "rules": {}}
+    result = {"pools": len(pools), "survivors": n_surv, "dead": n_dead, "bad_prints_dropped": BAD_PRINTS[0],
+              "cleaned": CLEAN, "rules": {}}
+    print(f"bad prints dropped: {BAD_PRINTS[0]} (cleaning {'on' if CLEAN else 'off, pre-registered run'})")
     print(f"{len(pools)} pools with candles: {n_surv} survivors today, {n_dead} dead (reserve under ${DEAD_RESERVE:,})")
     for name, (sig, tp, sl, mh) in RULES.items():
         by_pool = {a: run_rule(g, sig, tp, sl, mh) for a, (_, g) in loaded.items()}
@@ -181,12 +211,14 @@ def main():
         r["headline"] = {"cost": HEADLINE_COST, **boot_gap(by_pool, pools, HEADLINE_COST)}
         g = r["headline"]["gap_ci"]
         r["finding"] = bool(g and (g[0] > 0 or g[1] < 0))
+        mg = r["headline"]["median_gap_ci"]
+        r["median_finding"] = bool(mg and (mg[0] > 0 or mg[1] < 0))
         result["rules"][name] = r
         a, s = r["by_cost"]["3%"]["all"], r["by_cost"]["3%"]["survivors"]
         if a.get("trades") and s.get("trades"):
-            print(f"{name}: all {a['trades']} trades mean {a['mean']:+.1%} | survivors {s['trades']} trades mean "
-                  f"{s['mean']:+.1%} | gap CI {g[0]:+.1%} to {g[1]:+.1%} | {a['share_on_dead_pools']:.0%} of all-pool "
-                  f"trades on pools now dead")
+            print(f"{name}: all {a['trades']} trades mean {a['mean']:+.1%} median {a['median']:+.1%} | survivors "
+                  f"{s['trades']} mean {s['mean']:+.1%} median {s['median']:+.1%} | mean gap CI {g[0]:+.1%} to "
+                  f"{g[1]:+.1%} | median gap CI {mg[0]:+.1%} to {mg[1]:+.1%}")
         else:
             print(f"{name}: all {a.get('trades', 0)} trades, survivors {s.get('trades', 0)} trades")
     Path(args.out).write_text(json.dumps(result, indent=1))

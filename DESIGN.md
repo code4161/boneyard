@@ -63,3 +63,17 @@ difference in mean net return per trade between survivors and all pools, with it
 
 The bias is reported as found when, at the 3% cost, the survivor minus all-pools difference has a 95% interval that
 excludes zero. Otherwise the result is reported as no measurable bias for that rule. Every rule is published either way.
+
+## Amendment 2026-12-09, after the first run
+
+The first run, exactly as designed above, is kept as results-raw.json and shown on the report beside the amended run.
+
+1. Bad prints. The largest dip-buy trade read +101,133%: one hourly close of 1.439 between closes of 1,438 and 1,457, a
+   price a thousand times off its neighbours that no trade could have filled. A candle whose close is more than 10 times
+   above, or more than 10 times below, both neighbouring candles' closes is now dropped as a bad print. A move that
+   stays down is kept. 155 candles were dropped.
+2. Medians. In the dip buy, the top 1% of trades carried 45% of all gains, so its mean moves with a handful of pools. The
+   median per trade and a bootstrap interval on the survivors minus all-pools difference in medians are now reported
+   beside the mean, with the same resampling.
+
+Neither change touches a rule, an exit, a universe, a cost or the pass bar.
