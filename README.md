@@ -55,7 +55,13 @@ collect.py freezes the sample at its first run, so a second run reads its cache 
 
 ## Test your own rule
 
-Write a rule as JSON and run it on the same pools. The conditions available are listed at the top of rules.py.
+No key and no setup: open the report page, edit the rule in the box and press Run. A hosted runner answers from the same
+7,911 pools in about 15 seconds, free for up to 30 runs an hour. It is also an API:
+
+    curl -s -X POST https://62-238-12-15.sslip.io/boneyard/v1/run -H 'content-type: application/json' \
+      -d '{"rule": {"entry": [{"min_age_hours": 24}, {"below_peak": 0.5}], "exit": {"take_profit": 0.3, "stop": -0.3}}}'
+
+To run it on your own machine, write a rule as JSON and run it on the same pools. The conditions available are listed at the top of rules.py.
 
     {
       "name": "A fresh 6 hour high after a 30% drop in 24 hours",
@@ -79,6 +85,18 @@ Coingecko responses are not republished here; the repository holds the code and 
 
 The sample is Solana's own DEX market: pools on Raydium, Meteora, Orca, PumpSwap and the other Solana venues Coingecko
 indexes, read as onchain pool data. Every trade is priced from that pool's onchain trades.
+
+Backtests can be paid for per run with Solana Pay, so a trading agent can buy one without an account. The runner issues a
+quote with a one-time reference key; the agent's wallet sends the quoted SOL in a transfer that lists that key; the
+runner finds the transfer on chain by the reference, checks it reached the recipient, and runs the rule. Each reference
+pays for one run. Past the free hourly limit the runner answers 402 Payment Required with a quote attached. This build
+runs on devnet at 0.001 SOL a run.
+
+    cd agent && npm install
+    node pay-and-run.mjs ../rules/r1-volume-breakout.json --keypair <your devnet keypair file>
+
+The quote is also a standard Solana Pay transfer request URL (solana:<recipient>?amount=...&reference=...), which a
+wallet app can open directly.
 
 ## Built for Long Tail
 
