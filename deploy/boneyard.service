@@ -8,6 +8,8 @@ DynamicUser=yes
 # only when BONEYARD_MAINNET_RECIPIENT is set (price BONEYARD_MAINNET_LAMPORTS, 0.004 SOL unless set).
 Environment=BONEYARD_RPC=https://api.devnet.solana.com
 Environment=BONEYARD_RECIPIENT=6eFWZFyerA7ZGMRoaazkkhmk16wbixV4UL5pqTSjyXo8 BONEYARD_LAMPORTS=1000000
+# Mainnet, real SOL, from 2026-12-10 (owner's yes). Remove this line to turn mainnet off.
+Environment=BONEYARD_MAINNET_RECIPIENT=6eFWZFyerA7ZGMRoaazkkhmk16wbixV4UL5pqTSjyXo8
 # Quotes, the signatures that paid them and receipts.jsonl live here, so a restart never loses a payment.
 StateDirectory=boneyard
 Environment=BONEYARD_STATE=/var/lib/boneyard

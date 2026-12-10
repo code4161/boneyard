@@ -113,3 +113,16 @@ Sending the same reference again is refused with 402: "this reference has alread
 ## Built for Long Tail
 
 Everything here was built from 2026-12-09, starting with DESIGN.md. Data by Coingecko API.
+
+## Added after submission, 2026-12-10: pay on mainnet
+
+Everything above is the version submitted to Long Tail, and the hosted runner still answers it exactly so (devnet, 0.001
+SOL). Since 2026-12-10 the runner also takes real SOL on mainnet, 0.004 SOL a run, when a request names the cluster:
+
+    node pay-and-run.mjs ../rules/r2-dip-buy.json --keypair <your mainnet keypair file> --cluster mainnet
+
+The same request in HTTP is POST /v1/quote with {"cluster": "mainnet"}, then POST /v1/run with the rule, the cluster and
+the quote's reference. The quote's url field is a Solana Pay transfer request a wallet app can open. Payments are kept on
+disk, so a restart never loses one; a transaction pays for one run; a run that fails keeps its reference for a retry; a
+paid reference stays usable for a week. test_payments.py checks this on a simulated chain, and test_mainnet_replay.py
+checks the verifier against real mainnet transfers, read-only.
