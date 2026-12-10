@@ -1,6 +1,6 @@
 // An agent pays for one Boneyard backtest with Solana Pay and runs its rule.
 //
-//   node agent/pay-and-run.mjs <rule.json> --keypair <payer.json> [--runner URL] [--rpc URL] [--cost 0.03]
+//   node agent/pay-and-run.mjs <rule.json> --keypair <payer.json> [--cluster devnet|mainnet] [--runner URL] [--rpc URL] [--cost 0.03] [--pay-only]
 //
 // It asks the runner for a quote, sends the quoted SOL to the recipient in a transfer that lists the quote's reference
 // key, waits for confirmation, then posts the rule with that reference. The keypair file stays on the agent's machine.
@@ -24,7 +24,8 @@ const args = process.argv.slice(2)
 const opt = (name, dflt) => (args.includes(name) ? args[args.indexOf(name) + 1] : dflt)
 const rulePath = args[0]
 const runner = opt('--runner', 'https://62-238-12-15.sslip.io/boneyard')
-const rpcUrl = opt('--rpc', 'https://api.devnet.solana.com')
+const cluster = opt('--cluster', 'devnet')
+const rpcUrl = opt('--rpc', cluster === 'mainnet' ? 'https://api.mainnet-beta.solana.com' : 'https://api.devnet.solana.com')
 const cost = Number(opt('--cost', '0.03'))
 if (!rulePath || !opt('--keypair')) {
   console.error('usage: node agent/pay-and-run.mjs <rule.json> --keypair <payer.json> [--runner URL] [--rpc URL]')
@@ -38,8 +39,9 @@ const post = async (path, body) => {
 
 const payer = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(readFileSync(opt('--keypair'), 'utf8'))))
 const rpc = createSolanaRpc(rpcUrl)
-const quote = (await post('/v1/quote', {})).body
+const quote = (await post('/v1/quote', { cluster })).body
 if (!quote.reference) throw new Error(`no quote: ${JSON.stringify(quote)}`)
+if (quote.cluster !== cluster) throw new Error(`asked for a ${cluster} quote and got ${quote.cluster}`)
 console.log(`quote: ${quote.lamports / 1e9} SOL to ${quote.recipient} on ${quote.cluster}, reference ${quote.reference}`)
 
 // System program transfer (instruction 2, lamports as u64), with the reference as an extra read-only account.
@@ -76,9 +78,22 @@ for (let i = 0; i < 30; i++) {
   await new Promise((r) => setTimeout(r, 1000))
 }
 
+if (args.includes('--pay-only')) {
+  // Paid and not run: the reference stays good for a week; send it with the rule to /v1/run.
+  console.log(`reference: ${quote.reference}`)
+  process.exit(0)
+}
 const rule = JSON.parse(readFileSync(rulePath, 'utf8'))
-const res = await post('/v1/run', { rule, cost, reference: quote.reference })
-if (res.status !== 200) throw new Error(`run refused (${res.status}): ${res.body.error}`)
+// The money has moved: keep asking with the same reference while the runner has not yet seen the payment or cannot reach
+// the cluster. Any other refusal is final and printed with the reference, so the payment can be traced.
+let res
+for (let i = 0; i < 12; i++) {
+  res = await post('/v1/run', { rule, cost, cluster, reference: quote.reference })
+  const wait = res.status === 402 && /no confirmed payment|could not reach/.test(res.body.error)
+  if (!(wait || res.status === 500)) break
+  await new Promise((r) => setTimeout(r, 5000))
+}
+if (res.status !== 200) throw new Error(`run refused (${res.status}): ${res.body.error}; reference ${quote.reference}, payment ${signature}`)
 const pct = (v) => `${v >= 0 ? '+' : ''}${(100 * v).toFixed(1)}%`
 for (const [label, s] of [['every pool that existed', res.body.every_pool], ['only pools alive today', res.body.survivors]]) {
   console.log(s.trades ? `${label}: ${s.trades} trades, median ${pct(s.median)}, mean ${pct(s.mean)}` : `${label}: no trades`)

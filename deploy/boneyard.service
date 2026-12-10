@@ -4,9 +4,13 @@ After=network-online.target
 
 [Service]
 DynamicUser=yes
-# Pay per run with Solana Pay on devnet (no real money). Switching to mainnet changes these three lines.
-Environment=BONEYARD_RPC=https://api.devnet.solana.com BONEYARD_CLUSTER=devnet
+# Pay per run with Solana Pay. Devnet (test money) is the default, as submitted to Long Tail. Mainnet runs beside it
+# only when BONEYARD_MAINNET_RECIPIENT is set (price BONEYARD_MAINNET_LAMPORTS, 0.004 SOL unless set).
+Environment=BONEYARD_RPC=https://api.devnet.solana.com
 Environment=BONEYARD_RECIPIENT=6eFWZFyerA7ZGMRoaazkkhmk16wbixV4UL5pqTSjyXo8 BONEYARD_LAMPORTS=1000000
+# Quotes, the signatures that paid them and receipts.jsonl live here, so a restart never loses a payment.
+StateDirectory=boneyard
+Environment=BONEYARD_STATE=/var/lib/boneyard
 ExecStart=/usr/bin/python3 /opt/boneyard/serve.py serve --store /opt/boneyard/store.json.gz --port 8077
 WorkingDirectory=/opt/boneyard
 Restart=always
